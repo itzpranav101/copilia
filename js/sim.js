@@ -4,11 +4,11 @@
    astigmatism do on a real retina. It is an illustration, not an eye test. */
 {
 for (const root of document.querySelectorAll('.sim')) {
-const find = i => root.querySelector('#' + i), hero = root.classList.contains('hero');
+const find = i => root.querySelector('#' + i);
 const S = window.LENS_SHAPE, canvas = root.querySelector('canvas'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const gl = canvas.getContext('webgl2', { antialias: false, alpha: false });
 const mat = ([s, c, a]) => { const t = a * Math.PI / 180, k = Math.sin(t), q = Math.cos(t); return [s + c * k * k, -c * k * q, s + c * q * q]; };
-let eye = [0, 0, 0], lens = [0, 0, 0], aim = [0, 0, 0], on = true, px = .5, py = .55, held = false, dirty = true, zoom = 0, prog, U = {}, ready = 0;
+let eye = [0, 0, 0], lens = [0, 0, 0], aim = [0, 0, 0], on = true, px = .5, py = .55, held = false, dirty = true, prog, U = {}, ready = 0;
 
 const VS = `#version 300 es
 in vec2 p; out vec2 v; void main(){ v=p*.5+.5; gl_Position=vec4(p,0,1); }`;
@@ -30,7 +30,7 @@ void main(){
   vec3 c=m<.99?look(uv,eye):vec3(0.); if(m>.01){ vec3 n=look(uv,eye-lens); c=mix(c,n*vec3(.985,1.,.985),m); }
   o=vec4(g.rgb+c*(1.-g.a),1.); }`;
 
-function fail() { canvas.replaceWith(Object.assign(new Image(), { src: 'img/town.jpg', alt: canvas.getAttribute('aria-label') || '', style: 'width:100%' })); }
+function fail() { canvas.replaceWith(Object.assign(new Image(), { src: 'img/calm.jpg', alt: canvas.getAttribute('aria-label') || '', style: 'width:100%' })); }
 function tex(unit, src, name, mip, pre) {
   const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !!pre);
@@ -51,7 +51,7 @@ function start() {
   const m = document.createElement('canvas'); m.width = 1300; m.height = 600; const c = m.getContext('2d'), u = 1300 / 15; c.fillStyle = '#000'; c.fillRect(0, 0, 1300, 600); c.fillStyle = '#fff';
   for (const s of [1, -1]) { c.beginPath(); for (const q of S.lens) c.lineTo(650 + s * (S.cx + q[0]) * u, 300 - q[1] * u); c.fill(); }
   tex(2, m, 'mask');
-  image('img/town.jpg').then(i => { tex(0, i, 'view'); gl.uniform1f(U.ar, i.width / i.height); }).catch(fail);
+  image('img/calm.jpg').then(i => { tex(0, i, 'view'); gl.uniform1f(U.ar, i.width / i.height); }).catch(fail);
   image('img/frame.webp').then(i => tex(1, i, 'frame', false, true)).catch(fail);
   // Full detail when still; drops detail while moving if the device can't keep up.
   let speed = 1, moving = false, rest = 0, still = false;
@@ -66,17 +66,13 @@ function start() {
     root.dispatchEvent(new CustomEvent('focuschange', { detail: gap < .12 }));
     if (dirty && !still) { if (moving && t - prev > 34) speed = Math.max(.35, speed * .82); moving = true; rest = t; } else if (moving && t - rest > 160) { moving = false; still = true; dirty = true; }
     prev = t;
-    if (seen && dirty && ready >= 3) { dirty = still = false; fit(); gl.uniform1i(U.count, moving ? 48 : 90); gl.viewport(0, 0, canvas.width, canvas.height); gl.uniform2f(U.size, canvas.width, canvas.height); const wd = (canvas.clientWidth < 700 ? 1.06 : hero ? .56 : .60) * Math.pow(20, zoom); const z = Math.min(zoom * 1.7, 1), e = z * z * (3 - 2 * z); gl.uniform2f(U.at, px * (1 - e) + (.5 - .2033 * wd) * e, (1 - py) * (1 - e) + .5 * e); gl.uniform1f(U.wide, wd); gl.uniform3fv(U.eye, eye); gl.uniform3fv(U.lens, lens); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    if (seen && dirty && ready >= 3) { dirty = still = false; fit(); gl.uniform1i(U.count, moving ? 48 : 90); gl.viewport(0, 0, canvas.width, canvas.height); gl.uniform2f(U.size, canvas.width, canvas.height); gl.uniform2f(U.at, px, 1 - py); gl.uniform1f(U.wide, canvas.clientWidth < 700 ? 1.06 : .60); gl.uniform3fv(U.eye, eye); gl.uniform3fv(U.lens, lens); gl.drawArrays(gl.TRIANGLES, 0, 3); }
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
 }
 if (gl) { try { start(); } catch (e) { console.error(e); fail(); } } else fail();
 
-if (hero) {
-  const you = [-3.25, -.75, 95]; eye = mat(you); setTimeout(() => { aim = mat(you); dirty = true; }, calm ? 0 : 1300); py = innerWidth < 700 ? .40 : .43;
-  if (!calm) root.addEventListener('progress', e => { const z = Math.min(Math.max((e.detail - .12) / .52, 0), 1); if (z !== zoom) { zoom = z; dirty = true; } });
-}
 const move = e => { const b = canvas.getBoundingClientRect(); px = Math.min(Math.max((e.clientX - b.left) / b.width, .1), .9); py = Math.min(Math.max((e.clientY - b.top) / b.height, .15), .85); dirty = true; };
 canvas.addEventListener('pointerdown', e => { held = true; move(e); }); canvas.addEventListener('pointermove', e => { if (held) move(e); });
 for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => held = false);

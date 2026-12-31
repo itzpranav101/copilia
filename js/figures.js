@@ -94,21 +94,6 @@ const aims = {
 };
 for (const k in aims) fig($('#a-' + k), aims[k]);
 
-/* ---- the animal: two big lenses, and a small eye behind each that slides from side to side to look ---- */
-fig($('#animal'), (c, w, h, t) => {
-  const phone = w < h * 1.1 || w < 700, x = w * (phone ? .5 : .70), y = h * (phone ? .24 : .50) + Math.sin(t * .7) * 9, u = Math.min(w * (phone ? .17 : .155), h * (phone ? .145 : .20)); 
-  for (let i = 0; i < 70; i++) { const a = i * 127.1 % 1, b = (i * .6180339) % 1, z = .3 + (i * .377 % 1) * .7, px = ((b + t * .006 * z) % 1) * w, py = ((i * .7548 + t * .012 * z) % 1) * h; c.beginPath(); c.arc(px, py, z * 2.2, 0, TAU); c.fillStyle = `rgba(201,203,140,${.10 + .22 * z * (.6 + .4 * Math.sin(t + i))})`; c.fill(); }
-  c.save(); c.translate(x, y); c.rotate(Math.sin(t * .5) * .05); const glow = c.createRadialGradient(0, u, 0, 0, u, u * 4); glow.addColorStop(0, 'rgba(201,203,140,.16)'); glow.addColorStop(1, 'rgba(201,203,140,0)'); c.fillStyle = glow; c.fillRect(-u * 5, -u * 4, u * 10, u * 10);
-  const body = new Path2D(); body.moveTo(-u * 1.55, 0); body.bezierCurveTo(-u * 1.7, u * 1.2, -u * 1.0, u * 2.0, -u * .55, u * 2.7); body.bezierCurveTo(-u * .35, u * 3.1, -u * .3, u * 3.4, -u * .22, u * 3.8); body.lineTo(u * .22, u * 3.8); body.bezierCurveTo(u * .3, u * 3.4, u * .35, u * 3.1, u * .55, u * 2.7); body.bezierCurveTo(u * 1.0, u * 2.0, u * 1.7, u * 1.2, u * 1.55, 0); body.bezierCurveTo(u * 1.2, -u * .5, -u * 1.2, -u * .5, -u * 1.55, 0); c.fillStyle = 'rgba(225,230,205,.07)'; c.fill(body); c.lineWidth = 1.6; c.strokeStyle = 'rgba(232,236,214,.75)'; c.stroke(body);
-  for (let i = 1; i < 6; i++) { const q = i / 6, yy = u * (.7 + q * 2.6), ww = u * mix(1.40, .3, q ** .8); c.beginPath(); c.moveTo(-ww, yy); c.quadraticCurveTo(0, yy + u * .16, ww, yy); c.lineWidth = 1; c.strokeStyle = 'rgba(232,236,214,.30)'; c.stroke(); }
-  for (const s of [-1, 1]) { for (let i = 0; i < 4; i++) { const a = Math.sin(t * 2.1 + i * .7) * .16; c.beginPath(); c.moveTo(s * u * mix(1.3, .7, i / 3), u * (1.1 + i * .42)); c.quadraticCurveTo(s * u * (1.9 - i * .15), u * (1.2 + i * .45 + a), s * u * (2.1 - i * .22), u * (1.75 + i * .42 + a * 2)); c.lineWidth = 1.4; c.strokeStyle = 'rgba(232,236,214,.45)'; c.stroke(); }
-    c.beginPath(); c.moveTo(s * u * .16, u * 3.8); c.quadraticCurveTo(s * u * .3, u * 4.6, s * u * (.55 + .06 * Math.sin(t * 1.3)), u * 5.4); c.stroke();
-    const sc = Math.sin(t * 1.9) * u * .20, bx = s * u * .52 - s * sc, by = u * 1.45; // the inner eyes move together, towards each other and apart
-    c.beginPath(); c.moveTo(s * u * .85 - u * .52, u * .1); c.lineTo(bx, by); c.lineTo(s * u * .85 + u * .52, u * .1); c.fillStyle = 'rgba(201,203,140,.13)'; c.fill(); c.beginPath(); c.moveTo(bx, by); c.quadraticCurveTo(bx + s * u * .05, u * 2.0, s * u * .18, u * 2.5); c.lineWidth = 3; c.strokeStyle = '#a8283c'; c.stroke(); c.beginPath(); c.ellipse(bx, by, u * .11, u * .17, 0, 0, TAU); c.fillStyle = '#d94a58'; c.fill();
-    const g = c.createRadialGradient(s * u * .85 - u * .25, -u * .3, u * .05, s * u * .85, 0, u * .78); g.addColorStop(0, 'rgba(255,255,244,.95)'); g.addColorStop(.35, 'rgba(201,203,140,.65)'); g.addColorStop(1, 'rgba(120,128,70,.35)'); c.beginPath(); c.arc(s * u * .85, 0, u * .72, 0, TAU); c.fillStyle = g; c.fill(); c.lineWidth = 2; c.strokeStyle = 'rgba(245,246,230,.95)'; c.stroke(); }
-  c.restore();
-});
-
-/* ---- finish: wipe between the two frames ---- */
-const wipe = $('.wipe'); if (wipe) { const i = $('input', wipe), set = v => wipe.style.setProperty('--w', v + '%'); let own = false; i.addEventListener('input', () => { own = true; set(i.value); }); wipe.closest('.pin')?.addEventListener('progress', e => { if (own) return; const v = clamp((e.detail - .12) / .7) * 100; i.value = v; set(v); }); if (calm) set(50); }
+/* ---- finish: slide between the two frames ---- */
+const wipe = $('.wipe'); if (wipe) { const i = $('input', wipe), set = () => wipe.style.setProperty('--w', i.value + '%'); i.addEventListener('input', set); set(); }
 }
