@@ -92,7 +92,7 @@ const people = { you: [-3.25, -.75, 95], friend: [2.25, -1.25, 170] };
 const who = [...root.querySelectorAll('[data-who]')];
 const wear = n => { const r = people[n]; eye = mat(r); aim = mat(r); dirty = true; write(r); for (const b of who) b.setAttribute('aria-pressed', b.dataset.who === n); };
 if (who.length) { for (const b of who) b.addEventListener('click', () => wear(b.dataset.who)); wear('you'); lens = [0, 0, 0];
-  if (!calm) { let timer; const stop = () => { clearTimeout(timer); io.disconnect(); }; const io = new IntersectionObserver(e => { clearTimeout(timer); if (e[0].isIntersecting) timer = setTimeout(() => { stop(); wear('friend'); }, 4200); }, { threshold: .7 }); io.observe(canvas); root.addEventListener('pointerdown', stop); root.addEventListener('keydown', stop); } }
+  if (!calm) { let timer; const stop = () => { clearTimeout(timer); io.disconnect(); }; const io = new IntersectionObserver(e => { clearTimeout(timer); if (e[0].isIntersecting) timer = setTimeout(() => { stop(); wear('friend'); }, 4200); }, { threshold: .7 }); io.observe(canvas); root.addEventListener('pointerdown', stop); root.addEventListener('click', stop); root.addEventListener('keydown', stop); } }
 
 // Your own numbers (try page)
 const dial = ['s', 'c', 'a'].map(i => find(i));
